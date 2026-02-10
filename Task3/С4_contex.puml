@@ -1,0 +1,44 @@
+@startuml
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Context.puml
+
+title PropDevelopment – Контекстная диаграмма (Новые сервисы "Умный дом")
+
+' --- Люди ---
+Person(client, "Собственник / Жилец", "Использует мобильное приложение для управления услугами ЖК и умным домом")
+
+Person(guard, "Сотрудник УК / Охрана", "Контролирует доступ и управляет правилами доступа")
+
+' --- Основная система ---
+System_Boundary(prop, "Экосистема PropDevelopment") {
+
+    System(mobile_app, "Мобильное приложение собственника", "iOS / Android\nОплата ЖКХ, уведомления, умный дом")
+
+    System(tenant_core, "Tenant Core Platform", "Основная бизнес-логика сервисов для собственников")
+
+    System(crm_owner, "CRM собственников", "Хранение данных жильцов, прав доступа")
+
+}
+
+' --- Внешняя система партнёра ---
+System_Ext(smart_partner, "Платформа партнёра Умного дома", "Управление домофонами, шлагбаумами,\nбиометрия, распознавание номеров")
+
+System_Ext(intercom_system, "Система умных домофонов", "Видео, биометрия лица, удалённое открытие")
+
+System_Ext(barrier_system, "Система умных шлагбаумов", "Распознавание номеров, управление въездом")
+
+' --- Связи ---
+Rel(client, mobile_app, "Использует", "HTTPS / Mobile API")
+
+Rel(mobile_app, tenant_core, "Работа с сервисами ЖК и умного дома", "REST / HTTPS")
+
+Rel(tenant_core, crm_owner, "Получает данные владельцев, права доступа", "Internal API")
+
+Rel(tenant_core, smart_partner, "Управление устройствами, получение событий", "Secure REST API / mTLS")
+
+Rel(smart_partner, intercom_system, "Управляет устройствами", "Vendor Protocol")
+
+Rel(smart_partner, barrier_system, "Управляет устройствами", "Vendor Protocol")
+
+Rel(guard, smart_partner, "Администрирование устройств", "Web Portal")
+
+@enduml
